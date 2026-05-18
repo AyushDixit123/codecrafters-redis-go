@@ -18,6 +18,7 @@ func main() {
 		fmt.Println("Failed to bind to port 6379")
 		os.Exit(1)
 	}
+
 	for {
 
 		conn, err := l.Accept()
@@ -27,26 +28,29 @@ func main() {
 			break
 		}
 
-		// access to tcp connection
-		//conn, err := l.Accept()
-		// conn is an object
+		go func() {
 
-		// Send the response to the client
-		//	conn.Write([]byte("+PONG\r\n"))
+			// access to tcp connection
+			//conn, err := l.Accept()
+			// conn is an object
 
-		buf := make([]byte, 1024) //make()-> does memory allocation similar to new()
-		//slice of byte is created to hold incoming data
+			// Send the response to the client
+			//	conn.Write([]byte("+PONG\r\n"))
 
-		for {
-			_, err = conn.Read(buf)
+			buf := make([]byte, 1024) //make()-> does memory allocation similar to new()
+			//slice of byte is created to hold incoming data
 
-			if err != nil {
-				break // sender has stopped sending commands
+			for {
+				_, err = conn.Read(buf)
+
+				if err != nil {
+					break // sender has stopped sending commands
+				}
+
+				conn.Write([]byte("+PONG\r\n")) //Redis client libraries (especially in languages like Go) use a slice of bytes ([]byte) instead of standard strings because slices of bytes prevent memory allocations and reduce CPU overhead.
+				//also Network sockets read data directly into byte buffers. If the library returned a string, it would have to copy those bytes into a brand new string object in memory. Returning []byte allows the library to pass a direct pointer to the network data without copying it.
 			}
-
-			conn.Write([]byte("+PONG\r\n")) //Redis client libraries (especially in languages like Go) use a slice of bytes ([]byte) instead of standard strings because slices of bytes prevent memory allocations and reduce CPU overhead.
-			//also Network sockets read data directly into byte buffers. If the library returned a string, it would have to copy those bytes into a brand new string object in memory. Returning []byte allows the library to pass a direct pointer to the network data without copying it.
-		}
+		}()
 
 	}
 
